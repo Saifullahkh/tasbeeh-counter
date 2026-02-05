@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nur Tasbih - Islamic Counter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Amiri:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-green: #1B5E20;
+            --light-green: #4CAF50;
+            --dark-green: #0D3B10;
+            --gold: #FFD700;
+            --dark-gold: #FFC107;
+            --cream: #FFF8E1;
+            --dark-bg: #0A1F0C;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #2E2E2E;
+            --text-light: #FFFFFF;
+            --text-gold: #D4AF37;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--primary-green) 100%);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 850px;
+            background: var(--cream);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-radius: 30px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 50px;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-green);
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* App Screens */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Splash Screen */
+        #splash {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--primary-green) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .splash-logo {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .splash-logo i {
+            font-size: 60px;
+            color: var(--primary-green);
+        }
+
+        .splash-title {
+            text-align: center;
+        }
+
+        .splash-title h1 {
+            font-family: 'Scheherazade New', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .splash-title p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin-top: 40px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), white);
+            border-radius: 2px;
+            animation: loading 2.5s ease-in-out forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            70% { width: 90%; }
+            100% { width: 100%; }
+        }
+
+        /* Home Screen - New Header Design */
+        #home {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .home-header {
+            padding: 10px 20px;
+            background: transparent;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-name {
+            font-family: 'Scheherazade New', serif;
+            font-size: 32px;
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        .settings-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            color: var(--primary-green);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:active {
+            transform: scale(0.95);
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .digital-tasbeeh {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .digital-tasbeeh::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            border-radius: 4px;
+        }
+
+        .dhikar-list {
+            font-size: 18px;
+            color: var(--light-green);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dhikar-list::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--light-green) 100%);
+            border-radius: 4px;
+        }
+
+        /* Dhikr Tabs */
+        .dhikr-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 25px 20px 20px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .dhikr-tab {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 110px;
+        }
+
+        .dhikr-tab.active {
+            background: var(--primary-green);
+            border-color: var(--gold);
+            box-shadow: 0 15px 30px rgba(27, 94, 32, 0.2);
+        }
+
+        .dhikr-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--primary-green);
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dhikr-tab.active .dhikr-icon {
+            color: white;
+        }
+
+        .dhikr-label {
+            font-family: 'Amiri', serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-green);
+            line-height: 1.2;
+            word-break: break-word;
+            text-align: center;
+            width: 100%;
+        }
+
+        .dhikr-tab.active .dhikr-label {
+            color: white;
+        }
+
+        /* Counter Section */
+        .counter-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .counter-display {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                inset 0 -5px 15px rgba(0, 0, 0, 0.05);
+            border: 5px solid var(--primary-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counter-display::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid transparent;
+            border-top: 3px solid var(--gold);
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .counter-number {
+            font-size: 96px;
+            font-weight: 700;
+            color: var(--primary-green);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .counter-subtitle {
+            font-size: 14px;
+            color: var(--light-green);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .tap-button {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--light-green) 100%);
+            color: white;
+            border: none;
+            padding: 25px 50px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 30px rgba(27, 94, 32, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .tap-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 10px 20px rgba(27, 94, 32, 0.2);
+        }
+
+        .tap-button i {
+            font-size: 24px;
+        }
+
+        /* Settings Screen */
+        #settings {
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            color: var(--primary-green);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .settings-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        .settings-content {
+            flex: 1;
+            padding: 25px 20px;
+            overflow-y: auto;
+        }
+
+        .settings-section {
+           
+            margin-bottom: 20px;
+        
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: var(--primary-green);
+            margin-bottom: 25px;
+            font-weight: 700;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(27, 94, 32, 0.1);
+        }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:hover {
+            transform: translateX(5px);
+        }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--primary-green);
+            font-size: 22px;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .item-desc {
+            font-size: 14px;
+            color: var(--light-green);
+        }
+
+        /* Reset Screen */
+        #reset {
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .reset-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px 30px;
+            width: 85%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .reset-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .reset-icon i {
+            font-size: 40px;
+            color: var(--primary-green);
+        }
+
+        .reset-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .reset-message {
+            font-size: 18px;
+            color: var(--light-green);
+            margin-bottom: 5px;
+        }
+
+        .reset-count {
+            font-size: 72px;
+            font-weight: 800;
+            color: var(--primary-green);
+            margin: 20px 0;
+        }
+
+        .reset-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #eee;
+        }
+
+        .btn-cancel:hover {
+            background: #eee;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--light-green) 100%);
+            color: white;
+            box-shadow: 0 10px 20px rgba(27, 94, 32, 0.2);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(27, 94, 32, 0.3);
+        }
+
+        /* Exit Screen */
+        #exit {
+            background: linear-gradient(135deg, #1A1200 0%, #2E2400 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .exit-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .exit-icon i {
+            font-size: 60px;
+            color: #1A1200;
+        }
+
+        .exit-message {
+            font-size: 20px;
+            color: white;
+            text-align: center;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .exit-message strong {
+            color: var(--gold);
+        }
+
+        .exit-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-stay {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: #1A1200;
+            padding: 15px 40px;
+            border-radius: 25px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn-stay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-exit {
+            background: transparent;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-exit:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-dot.active {
+            background: var(--gold);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .reset-mini-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--primary-green);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reset-mini-btn:active {
+            transform: scale(0.9);
+        }
+
+
+       /* Responsive */
+        @media (max-width: 480px) {
+             .counter-section {
+                padding: 0px;
+            }
+            .app-container {
+                border-radius: 0;
+            }
+            
+            .counter-number {
+                font-size: 80px;
+            }
+            .home-header {
+                padding: 10px 20px;
+            }
+            .app-name {
+                font-size: 24px;
+            }
+            
+            .dhikr-tabs{
+                margin-bottom: 0px;
+            }
+
+        }
+
+        @media (max-height: 700px) {
+            .counter-number {
+                font-size: 70px;
+            }
+            
+            .tap-button {
+                padding: 16px 40px;
+                font-size: 16px;
+                margin-top: 15px;
+            }
+            
+            .dhikr-icon {
+                font-size: 20px;
+                margin-bottom: 5px;
+            }
+            
+            .dhikr-label {
+                font-size: 13px;
+            }
+            
+            .settings-item {
+                padding: 15px 0;
+            }
+            
+            .item-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="status-icons">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-full"></i>
+            </div>
+        </div>
+
+        <!-- Splash Screen -->
+        <div id="splash" class="screen active">
+            <div class="splash-logo">
+                <i class="fas fa-pray"></i>
+            </div>
+            <div class="splash-title">
+               
+                <p>Digital Tasbeeh</p>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div id="home" class="screen">
+            <div class="home-header">
+                <div class="header-top">
+                    <button class="settings-btn" onclick="navigateToScreen('settings')">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <!-- 🔄 RESET ICON BUTTON -->
+                    <button class="reset-mini-btn" onclick="showResetModal()">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dhikr-tabs">
+                <div class="dhikr-tab active" data-dhikr="subhanallah">
+                    <div class="dhikr-icon"><i class="fas fa-leaf"></i></div>
+                    <div class="dhikr-label">Subhanallah</div>
+                </div>
+                <div class="dhikr-tab" data-dhikr="astaghfar">
+                    <div class="dhikr-icon"><i class="fas fa-tint"></i></div>
+                    <div class="dhikr-label">Astaghfar</div>
+                </div>
+                <div class="dhikr-tab" data-dhikr="allah">
+                    <div class="dhikr-icon"><i class="fas fa-moon"></i></div>
+                    <div class="dhikr-label">Allah-o-Akbar</div>
+                </div>
+            </div>
+
+            <div class="counter-section">
+                <div class="counter-display">
+                    <div class="counter-number" id="counterNumber">0</div>
+                </div>
+
+                <div class="counter-subtitle" id="dhikrSubtitle">Subhanallah</div>
+
+                <button class="tap-button" id="tapButton">
+                    <i class="fas fa-hand-point-up"></i>
+                    Tap to Count
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings" class="screen">
+            <div class="settings-header">
+                <button class="back-btn" onclick="navigateToScreen('home')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="settings-title">Settings</div>
+            </div>
+
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3 class="section-title">General</h3>
+                    <div class="settings-list">
+                        <div class="settings-item" onclick="showResetModal()">
+                            <div class="item-icon">
+                                <i class="fas fa-redo"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">Reset all app</div>
+                                <div class="item-desc">Reset counter and all data</div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item" onclick="shareApp()">
+                            <div class="item-icon">
+                                <i class="fas fa-share-alt"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">Share App</div>
+                                <div class="item-desc">Share with friends and family</div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item" onclick="rateApp()">
+                            <div class="item-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">Rate App</div>
+                                <div class="item-desc">Rate us on app store</div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item" onclick="showPrivacyPolicy()">
+                            <div class="item-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">Privacy Policy</div>
+                                <div class="item-desc">View our privacy policy</div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item" onclick="navigateToScreen('exit')">
+                            <div class="item-icon">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-title">Exit App</div>
+                                <div class="item-desc">Close the application</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Screen -->
+        <div id="reset" class="screen">
+            <div class="reset-card">
+                <h2 class="reset-title" id="resetTitle">Reset Counter?</h2>
+                <p class="reset-message" id="resetMessage">
+                    0 Subhanallah completed <br> Reset count to 0?
+                </p>
+
+                <div class="reset-buttons">
+                    <button class="btn btn-cancel" onclick="navigateToScreen('home')">Cancel</button>
+                    <button class="btn btn-reset" onclick="resetCounter()">Reset Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exit Screen -->
+        <div id="exit" class="screen">
+            <div class="exit-icon">
+                <i class="fas fa-mosque"></i>
+            </div>
+            <p class="exit-message">
+                May your day be filled with<br>
+                <strong>Barakah.</strong><br>
+                Exit App?
+            </p>
+            <div class="exit-buttons">
+                <button class="btn-stay" onclick="navigateToScreen('home')">Stay</button>
+                <button class="btn-exit" onclick="exitApp()">Exit</button>
+            </div>
+        </div>
+
+        <!-- Navigation Dots -->
+        <!-- <div class="nav-dots">
+            <div class="nav-dot active" data-screen="splash"></div>
+            <div class="nav-dot" data-screen="home"></div>
+            <div class="nav-dot" data-screen="settings"></div>
+            <div class="nav-dot" data-screen="reset"></div>
+            <div class="nav-dot" data-screen="exit"></div>
+        </div> -->
+    </div>
+
+    <script>
+        // App State
+        let currentScreen = 'splash';
+        let counter = 0;
+        let currentDhikr = 'subhanallah';
+        
+        // Initialize App
+        function initApp() {
+            // Auto-navigate from splash to home after 3 seconds
+            setTimeout(() => {
+                navigateToScreen('home');
+            }, 3000);
+
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Update time every minute
+            updateTime();
+            setInterval(updateTime, 60000);
+        }
+
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: false 
+            });
+            document.querySelector('.time').textContent = timeString;
+        }
+
+        // Navigate between screens
+        function navigateToScreen(screenName) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            document.getElementById(screenName).classList.add('active');
+            currentScreen = screenName;
+            
+            // Update navigation dots
+            document.querySelectorAll('.nav-dot').forEach(dot => {
+                dot.classList.remove('active');
+            });
+            const targetDot = document.querySelector(`.nav-dot[data-screen="${screenName}"]`);
+            if (targetDot) {
+                targetDot.classList.add('active');
+            }
+        }
+
+        function showResetModal() {
+
+            const dhikrNames = {
+                subhanallah: 'Subhanallah',
+                astaghfar: 'Astaghfar',
+                allah: 'Allah-o-Akbar'
+            };
+
+            const dhikrName = dhikrNames[currentDhikr];
+
+            document.getElementById('resetTitle').textContent = 'Reset Counter?';
+
+            document.getElementById('resetMessage').innerHTML =
+                `${counter} ${dhikrName} completed <br> Reset count to 0?`;
+
+            navigateToScreen('reset');
+        }
+
+
+
+        // Share app function
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Nur Tasbih - Digital Islamic Counter',
+                    text: 'Check out this beautiful Digital Tasbih Counter app for your daily dhikr!',
+                    url: window.location.href
+                });
+            } else {
+                alert('Share feature not supported in this browser. Copy the URL: ' + window.location.href);
+            }
+        }
+
+        // Rate app function
+        function rateApp() {
+            alert('Thank you for considering to rate our app! In a real app, this would open the app store.');
+        }
+
+        // Show privacy policy
+        function showPrivacyPolicy() {
+            alert('Privacy Policy:\n\nWe respect your privacy. This app does not collect any personal data. All data is stored locally on your device.');
+        }
+
+        // Setup event listeners
+       function setupEventListeners() {
+
+    // 🔁 DHIKR TAB SWITCH + AUTO RESET
+    document.querySelectorAll('.dhikr-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+
+            document.querySelectorAll('.dhikr-tab')
+                .forEach(t => t.classList.remove('active'));
+
+            this.classList.add('active');
+            currentDhikr = this.getAttribute('data-dhikr');
+
+            // ✅ AUTO RESET COUNTER
+            counter = 0;
+            document.getElementById('counterNumber').textContent = counter;
+
+            const dhikrNames = {
+                subhanallah: 'Subhanallah',
+                astaghfar: 'Astaghfar',
+                allah: 'Allah-o-Akbar'
+            };
+
+            document.getElementById('dhikrSubtitle').textContent =
+                dhikrNames[currentDhikr];
+        });
+    });
+
+    // 🔢 TAP COUNTER
+    const tapButton = document.getElementById('tapButton');
+    tapButton.addEventListener('click', function (e) {
+
+        counter++;
+        const counterDisplay = document.getElementById('counterNumber');
+        counterDisplay.textContent = counter;
+
+        createRipple(e, this);
+
+        counterDisplay.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+            counterDisplay.style.transform = 'scale(1)';
+        }, 150);
+
+        if (navigator.vibrate) navigator.vibrate(30);
+
+        if (counter >= 33) {
+            setTimeout(() => showResetModal(), 500);
+        }
+    });
+}
+
+
+        // Create ripple effect
+        function createRipple(event, element) {
+            const ripple = document.createElement('span');
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.7);
+                width: ${size}px;
+                height: ${size}px;
+                top: ${y}px;
+                left: ${x}px;
+                transform: scale(0);
+                animation: ripple-animation 0.6s linear;
+                pointer-events: none;
+            `;
+            
+            element.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple-animation {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Reset counter function
+        function resetCounter() {
+            counter = 0;
+            document.getElementById('counterNumber').textContent = counter;
+            navigateToScreen('home');
+        }
+
+        // Exit app function
+        function exitApp() {
+            alert('Thank you for using Nur Tasbih! May Allah accept your dhikr.');
+            navigateToScreen('splash');
+            setTimeout(() => {
+                counter = 0;
+                document.getElementById('counterNumber').textContent = counter;
+                navigateToScreen('home');
+            }, 2000);
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
